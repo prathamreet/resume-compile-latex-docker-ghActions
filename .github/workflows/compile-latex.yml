@@ -1,0 +1,82 @@
+name: Compile LaTeX PDFs
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancel superseded runs on the same branch/PR immediately to save CI minutes
+concurrency:
+  group: compile-latex-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    name: Build & Compile LaTeX
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Fast-path: restore the exact prebuilt Docker image when docker/ has not changed
+      - name: Restore cached Docker image
+        id: cache-image
+        uses: actions/cache@v4
+        with:
+          path: /tmp/docker-image
+          key: docker-latex-${{ runner.os }}-${{ hashFiles('docker/**') }}
+
+      - name: Load cached Docker image
+        if: steps.cache-image.outputs.cache-hit == 'true'
+        run: docker load --input /tmp/docker-image/docker-latex.tar
+
+      # Slow-path (first run or docker/ changed): incremental Buildx layer cache + export tar
+      - name: Set up Docker Buildx
+        if: steps.cache-image.outputs.cache-hit != 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build lightweight TinyTeX image (layer-cached)
+        if: steps.cache-image.outputs.cache-hit != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: ./docker
+          file: ./docker/Dockerfile
+          push: false
+          load: true
+          tags: docker-latex:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=min,ignore-error=true,enable=${{ github.event_name != 'pull_request' }}
+
+      - name: Export Docker image for fast future runs
+        if: steps.cache-image.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p /tmp/docker-image
+          docker save --output /tmp/docker-image/docker-latex.tar docker-latex:latest
+
+      - name: Scan latex/ and compile documents in parallel
+        run: bash ./build.sh --no-build
+
+      - name: Upload compiled PDFs as downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-pdfs
+          path: output/**/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload LaTeX build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: latex-build-logs
+          path: artifacts/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
