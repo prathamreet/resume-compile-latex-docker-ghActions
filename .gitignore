@@ -1,0 +1,56 @@
+# ==============================================================================
+# Open-Source Privacy Rules
+# ==============================================================================
+# Everything inside latex/, assets/, artifacts/, and output/ is ignored by
+# default so personal resumes, cover letters, photos, custom fonts, and
+# compiled PDFs are NEVER committed accidentally to a public repository.
+# Only generic starter templates and directory placeholders are tracked.
+
+# Personal LaTeX documents (ignore all except tracked starter template)
+latex/*
+!latex/.gitkeep
+!latex/ats-resume.tex
+
+# Personal assets (photos, signatures, custom fonts, .bib files, custom .cls/.sty)
+assets/*
+!assets/.gitkeep
+
+# Intermediate LaTeX build artifacts (.aux, .log, .fls, .fdb_latexmk, etc.)
+artifacts/*
+!artifacts/.gitkeep
+
+# Final compiled PDF outputs
+output/*
+!output/.gitkeep
+
+# Safety catch-all for LaTeX temporary & generated artifacts anywhere in repo
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

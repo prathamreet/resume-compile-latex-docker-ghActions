@@ -1,0 +1,13 @@
+# Keep Docker build context minimal and never bake local/personal files into images
+.git
+.github
+artifacts
+assets
+latex
+output
+README.md
+LICENSE
+build.ps1
+build.sh
+.gitignore
+.gitattributes
