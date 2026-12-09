@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$STAGE/context" "$STAGE/dist" "$STAGE/latex" "$OUT_DIR"
 
           # Copy only generic platform files (never copy repo latex/, context/, or dist/)
-          cp -a docker .github build.ps1 build.sh .gitignore .gitattributes .dockerignore LICENSE README.md "$STAGE/"
+          cp -a docker .github AGENTS.md build.ps1 build.sh .gitignore .gitattributes .dockerignore LICENSE README.md "$STAGE/"
 
           # Clean folder placeholders
           : > "$STAGE/context/.gitkeep"

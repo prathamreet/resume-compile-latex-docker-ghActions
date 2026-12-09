@@ -1,6 +1,8 @@
 # Keep Docker build context minimal and never bake local/personal files into images
 .git
 .github
+AGENTS.md
+AGENTS.md
 context
 dist
 latex
