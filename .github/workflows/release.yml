@@ -1,0 +1,69 @@
+name: Release Starter Bundle
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publish Generic Docker Starter
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Package generic starter bundles
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          PKG_NAME="docker-latex-${TAG}"
+          STAGE="/tmp/${PKG_NAME}"
+          OUT_DIR="/tmp/release-assets"
+
+          rm -rf "$STAGE" "$OUT_DIR"
+          mkdir -p "$STAGE/context" "$STAGE/dist" "$STAGE/latex" "$OUT_DIR"
+
+          # Copy core platform files and Docker environment
+          cp -a docker .github build.ps1 build.sh .gitignore .gitattributes .dockerignore LICENSE README.md "$STAGE/"
+
+          # Keep clean directory placeholders
+          : > "$STAGE/context/.gitkeep"
+          : > "$STAGE/dist/.gitkeep"
+          : > "$STAGE/latex/.gitkeep"
+
+          # Include tracked starter files in latex/ (excluding any private folder)
+          find latex -type f ! -path 'latex/private/*' ! -name '.gitkeep' -exec cp --parents {} "$STAGE/" \;
+
+          # Ensure Unix executable permissions inside release archives
+          chmod +x "$STAGE/build.sh" "$STAGE/docker/entrypoint.sh"
+
+          tar -C /tmp -czf "${OUT_DIR}/${PKG_NAME}.tar.gz" "${PKG_NAME}"
+          (cd /tmp && zip -rq "${OUT_DIR}/${PKG_NAME}.zip" "${PKG_NAME}")
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          cat <<'EOF' | sed "s/__TAG__/${TAG}/g" > /tmp/release-notes.md
+          Ready-to-use isolated TinyTeX Docker starter for compiling ATS-friendly LaTeX resumes.
+
+          ### Quick Start
+          1. Download and extract `docker-latex-__TAG__.zip` (Windows) or `docker-latex-__TAG__.tar.gz` (Linux/macOS).
+          2. Start Docker, then run inside the extracted folder:
+             - Windows: `.\build.ps1`
+             - Linux/macOS: `./build.sh`
+          3. Compiled PDFs are saved to `dist/`.
+          EOF
+
+          gh release create "$TAG" \
+            /tmp/release-assets/* \
+            --title "Release ${TAG}" \
+            --notes-file /tmp/release-notes.md \
+            --generate-notes

@@ -34,7 +34,7 @@ marvosym
 lm              # provides lmodern.sty
 charter
 
-# Optional heavy fonts & packages (~37 MB+ combined — uncomment only if needed)
+# Optional heavy fonts & packages (~37 MB+ combined; uncomment only if needed)
 # lato
 # roboto
 # moderncv
