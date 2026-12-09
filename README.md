@@ -6,6 +6,8 @@
 
 [![Compile LaTeX PDFs](https://github.com/prathamreet/resume-compile-latex-docker-ghActions/actions/workflows/compile-latex.yml/badge.svg)](https://github.com/prathamreet/resume-compile-latex-docker-ghActions/actions/workflows/compile-latex.yml)
 [![Latest Release](https://img.shields.io/github/v/release/prathamreet/resume-compile-latex-docker-ghActions?label=release)](https://github.com/prathamreet/resume-compile-latex-docker-ghActions/releases)
+[![Downloads](https://img.shields.io/github/downloads/prathamreet/resume-compile-latex-docker-ghActions/total?label=downloads&color=brightgreen)](https://github.com/prathamreet/resume-compile-latex-docker-ghActions/releases)
+[![Visitors](https://api.visitorbadge.io/api/VisitorHit?user=prathamreet&repo=resume-compile-latex-docker-ghActions&countColor=%23263759)](https://github.com/prathamreet/resume-compile-latex-docker-ghActions)
 [![Docker](https://img.shields.io/badge/Docker-TinyTeX--1-2496ED?logo=docker&logoColor=white)](docker/Dockerfile)
 [![License: MIT](https://img.shields.io/github/license/prathamreet/resume-compile-latex-docker-ghActions)](LICENSE)
 
