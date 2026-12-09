@@ -12,69 +12,86 @@ on:
 permissions:
   contents: read
 
-# Cancel superseded runs on the same branch/PR immediately to save CI minutes
 concurrency:
   group: compile-latex-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   compile:
-    name: Build & Compile LaTeX
+    name: Compile PDFs
     runs-on: ubuntu-latest
 
+    env:
+      TINYTEX_INSTALLER: TinyTeX-1
+
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v6
 
-      # Fast-path: restore the exact prebuilt Docker image when docker/ has not changed
-      - name: Restore cached Docker image
-        id: cache-image
-        uses: actions/cache@v4
+      - name: Cache TinyTeX
+        id: cache-tinytex
+        uses: actions/cache@v5
         with:
-          path: /tmp/docker-image
-          key: docker-latex-${{ runner.os }}-${{ hashFiles('docker/**') }}
+          path: ~/.TinyTeX
+          key: tinytex-${{ runner.os }}-${{ hashFiles('docker/packages.txt') }}
 
-      - name: Load cached Docker image
-        if: steps.cache-image.outputs.cache-hit == 'true'
-        run: docker load --input /tmp/docker-image/docker-latex.tar
-
-      # Slow-path (first run or docker/ changed): incremental Buildx layer cache + export tar
-      - name: Set up Docker Buildx
-        if: steps.cache-image.outputs.cache-hit != 'true'
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build lightweight TinyTeX image (layer-cached)
-        if: steps.cache-image.outputs.cache-hit != 'true'
-        uses: docker/build-push-action@v6
-        with:
-          context: ./docker
-          file: ./docker/Dockerfile
-          push: false
-          load: true
-          tags: docker-latex:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=min,ignore-error=true,enable=${{ github.event_name != 'pull_request' }}
-
-      - name: Export Docker image for fast future runs
-        if: steps.cache-image.outputs.cache-hit != 'true'
+      - name: Install TinyTeX
+        if: steps.cache-tinytex.outputs.cache-hit != 'true'
         run: |
-          mkdir -p /tmp/docker-image
-          docker save --output /tmp/docker-image/docker-latex.tar docker-latex:latest
+          curl -fsSL "https://yihui.org/tinytex/install-bin-unix.sh" | sh -s -- "" --no-path
+          export PATH="$HOME/.TinyTeX/bin/x86_64-linux:$HOME/.TinyTeX/bin/aarch64-linux:$PATH"
+          tlmgr option autobackup 0
+          tlmgr update --self
+          PKGS=$(tr -d '\r' < docker/packages.txt | sed 's/#.*//' | xargs)
+          if [ -n "$PKGS" ]; then
+            tlmgr install $PKGS
+          fi
+          rm -rf "$HOME/.TinyTeX/texmf-var/web2c/"*.log "$HOME/.TinyTeX/tlpkg/backups/"*
 
-      - name: Scan latex/ and compile documents in parallel
-        run: bash ./build.sh --no-build
+      - name: Setup PATH
+        run: |
+          for bin_dir in "$HOME/.TinyTeX/bin/"*; do
+            [ -d "$bin_dir" ] && echo "$bin_dir" >> "$GITHUB_PATH"
+          done
 
-      - name: Upload compiled PDFs as downloadable artifact
-        uses: actions/upload-artifact@v4
+      - name: Compile LaTeX
+        env:
+          WORKSPACE_DIR: ${{ github.workspace }}
+        run: bash ./docker/entrypoint.sh
+
+      - name: Upload PDFs
+        id: upload
+        uses: actions/upload-artifact@v6
         with:
           name: compiled-pdfs
           path: output/**/*.pdf
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload LaTeX build logs on failure
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Compiled PDFs"
+            found=0
+            while IFS= read -r -d '' pdf; do
+              rel="${pdf#output/}"
+              size=$(du -h "$pdf" | cut -f1)
+              echo "- \`$rel\` ($size)"
+              found=1
+            done < <(find output -type f -name '*.pdf' -print0 | LC_ALL=C sort -z)
+            if [ "$found" -eq 0 ]; then
+              echo "- No PDFs generated."
+            fi
+            if [ -n "${{ steps.upload.outputs.artifact-url }}" ]; then
+              echo ""
+              echo "**Download:** [compiled-pdfs.zip](${{ steps.upload.outputs.artifact-url }})"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload failure logs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: latex-build-logs
           path: artifacts/**/*.log

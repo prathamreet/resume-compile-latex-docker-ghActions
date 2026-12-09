@@ -191,7 +191,9 @@ compile_document() {
         local built_pdf="$doc_artifacts_dir/${stem}.pdf"
         if [ -f "$built_pdf" ]; then
             cp -f "$built_pdf" "$target_pdf"
-            echo "[ok]    $rel_path -> output/${rel_no_ext}.pdf"
+            local pdf_size
+            pdf_size=$(du -h "$target_pdf" | cut -f1)
+            echo "[ok]    $rel_path -> output/${rel_no_ext}.pdf (${pdf_size})"
             COMPILED_COUNT=$((COMPILED_COUNT + 1))
         else
             echo "[fail]  $rel_path: latexmk succeeded but PDF is missing." >&2

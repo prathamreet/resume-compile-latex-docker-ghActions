@@ -1,25 +1,23 @@
 # ==============================================================================
-# Open-Source Privacy Rules
+# Privacy & Clean Repository Rules
 # ==============================================================================
-# Everything inside latex/, assets/, artifacts/, and output/ is ignored by
-# default so personal resumes, cover letters, photos, custom fonts, and
-# compiled PDFs are NEVER committed accidentally to a public repository.
-# Only generic starter templates and directory placeholders are tracked.
+# Files inside latex/ ARE tracked so pushing to GitHub triggers CI compilation.
+# Optional local-only drafts can live in latex/private/.
+# Personal files in assets/, artifacts/, and compiled PDFs in output/ remain
+# ignored by default.
 
-# Personal LaTeX documents (ignore all except tracked starter template)
-latex/*
-!latex/.gitkeep
-!latex/ats-resume.tex
+# Optional local-only LaTeX folder (ignored even inside latex/)
+latex/private/
 
-# Personal assets (photos, signatures, custom fonts, .bib files, custom .cls/.sty)
+# Personal assets (old resumes, photos, custom fonts, .bib, .cls/.sty)
 assets/*
 !assets/.gitkeep
 
-# Intermediate LaTeX build artifacts (.aux, .log, .fls, .fdb_latexmk, etc.)
+# Intermediate LaTeX build artifacts & local notes
 artifacts/*
 !artifacts/.gitkeep
 
-# Final compiled PDF outputs
+# Final compiled PDF outputs (generated locally or downloaded from CI artifacts)
 output/*
 !output/.gitkeep
 
@@ -38,6 +36,7 @@ output/*
 *.lot
 *.nav
 *.out
+*.pdf
 *.run.xml
 *.snm
 *.synctex.gz
