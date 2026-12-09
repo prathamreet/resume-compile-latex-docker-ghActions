@@ -3,23 +3,19 @@
 # ==============================================================================
 # Files inside latex/ ARE tracked so pushing to GitHub triggers CI compilation.
 # Optional local-only drafts can live in latex/private/.
-# Personal files in assets/, artifacts/, and compiled PDFs in output/ remain
+# Personal background material in context/ and compiled PDFs in dist/ stay
 # ignored by default.
 
-# Optional local-only LaTeX folder (ignored even inside latex/)
+# Optional local-only LaTeX drafts
 latex/private/
 
-# Personal assets (old resumes, photos, custom fonts, .bib, .cls/.sty)
-assets/*
-!assets/.gitkeep
+# Personal context (old resumes, LinkedIn profile, portfolio, notes, assets)
+context/*
+!context/.gitkeep
 
-# Intermediate LaTeX build artifacts & local notes
-artifacts/*
-!artifacts/.gitkeep
-
-# Final compiled PDF outputs (generated locally or downloaded from CI artifacts)
-output/*
-!output/.gitkeep
+# Compiled PDF outputs (generated locally or downloaded from CI artifacts)
+dist/*
+!dist/.gitkeep
 
 # Safety catch-all for LaTeX temporary & generated artifacts anywhere in repo
 *.aux

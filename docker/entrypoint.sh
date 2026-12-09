@@ -3,9 +3,9 @@ set -euo pipefail
 
 WORKSPACE_DIR="${WORKSPACE_DIR:-/workspace}"
 LATEX_DIR="${WORKSPACE_DIR}/latex"
-ASSETS_DIR="${WORKSPACE_DIR}/assets"
-ARTIFACTS_DIR="${WORKSPACE_DIR}/artifacts"
-OUTPUT_DIR="${WORKSPACE_DIR}/output"
+CONTEXT_DIR="${WORKSPACE_DIR}/context"
+DIST_DIR="${WORKSPACE_DIR}/dist"
+BUILD_DIR="${BUILD_TMP_DIR:-/tmp/latex-build}"
 
 TARGET=""
 REQUESTED_ENGINE="auto"
@@ -54,9 +54,9 @@ normalize_target() {
 }
 
 refresh_custom_fonts() {
-    if command -v fc-cache >/dev/null 2>&1 && [ -d "$ASSETS_DIR" ] && find "$ASSETS_DIR" -maxdepth 3 -type f \( -iname '*.ttf' -o -iname '*.otf' \) 2>/dev/null | grep -q .; then
+    if command -v fc-cache >/dev/null 2>&1 && [ -d "$CONTEXT_DIR" ] && find "$CONTEXT_DIR" -maxdepth 3 -type f \( -iname '*.ttf' -o -iname '*.otf' \) 2>/dev/null | grep -q .; then
         mkdir -p "$FONTCONFIG_CACHE"
-        fc-cache -f "$ASSETS_DIR" >/dev/null 2>&1 || true
+        fc-cache -f "$CONTEXT_DIR" >/dev/null 2>&1 || true
     fi
 }
 
@@ -164,13 +164,13 @@ compile_document() {
     rel_no_ext="${rel_path%.tex}"
     rel_dir="$(dirname "$rel_path")"
 
-    local doc_artifacts_dir="$ARTIFACTS_DIR/$rel_no_ext"
-    local doc_out_dir="$OUTPUT_DIR"
-    [ "$rel_dir" != "." ] && doc_out_dir="$OUTPUT_DIR/$rel_dir"
-    local target_pdf="$doc_out_dir/${stem}.pdf"
+    local doc_build_dir="$BUILD_DIR/$rel_no_ext"
+    local doc_dist_dir="$DIST_DIR"
+    [ "$rel_dir" != "." ] && doc_dist_dir="$DIST_DIR/$rel_dir"
+    local target_pdf="$doc_dist_dir/${stem}.pdf"
 
-    mkdir -p "$doc_out_dir"
-    prepare_artifact_subdirs "$src_dir" "$doc_artifacts_dir"
+    mkdir -p "$doc_dist_dir"
+    prepare_artifact_subdirs "$src_dir" "$doc_build_dir"
 
     echo "[build] $rel_path (engine: $engine)"
 
@@ -184,16 +184,16 @@ compile_document() {
             -interaction=nonstopmode \
             -halt-on-error \
             -file-line-error \
-            -outdir="$doc_artifacts_dir" \
+            -outdir="$doc_build_dir" \
             "$tex_base" \
-            > "$doc_artifacts_dir/${stem}.stdout.log" 2>&1
+            > "$doc_build_dir/${stem}.stdout.log" 2>&1
     ); then
-        local built_pdf="$doc_artifacts_dir/${stem}.pdf"
+        local built_pdf="$doc_build_dir/${stem}.pdf"
         if [ -f "$built_pdf" ]; then
             cp -f "$built_pdf" "$target_pdf"
             local pdf_size
             pdf_size=$(du -h "$target_pdf" | cut -f1)
-            echo "[ok]    $rel_path -> output/${rel_no_ext}.pdf (${pdf_size})"
+            echo "[ok]    $rel_path -> dist/${rel_no_ext}.pdf (${pdf_size})"
             COMPILED_COUNT=$((COMPILED_COUNT + 1))
         else
             echo "[fail]  $rel_path: latexmk succeeded but PDF is missing." >&2
@@ -201,10 +201,10 @@ compile_document() {
         fi
     else
         echo "[fail]  $rel_path: compilation failed. Recent log output:" >&2
-        if [ -f "$doc_artifacts_dir/${stem}.log" ]; then
-            tail -n 35 "$doc_artifacts_dir/${stem}.log" >&2
-        elif [ -f "$doc_artifacts_dir/${stem}.stdout.log" ]; then
-            tail -n 35 "$doc_artifacts_dir/${stem}.stdout.log" >&2
+        if [ -f "$doc_build_dir/${stem}.log" ]; then
+            tail -n 35 "$doc_build_dir/${stem}.log" >&2
+        elif [ -f "$doc_build_dir/${stem}.stdout.log" ]; then
+            tail -n 35 "$doc_build_dir/${stem}.stdout.log" >&2
         fi
         FAILED_COUNT=$((FAILED_COUNT + 1))
     fi
@@ -269,12 +269,12 @@ main() {
     parse_args "$@"
     normalize_target
 
-    mkdir -p "$ARTIFACTS_DIR" "$OUTPUT_DIR"
+    mkdir -p "$BUILD_DIR" "$DIST_DIR"
 
-    export TEXINPUTS="${ASSETS_DIR}//:${LATEX_DIR}//:"
-    export BIBINPUTS="${ASSETS_DIR}//:${LATEX_DIR}//:"
-    export BSTINPUTS="${ASSETS_DIR}//:${LATEX_DIR}//:"
-    export OSFONTDIR="${ASSETS_DIR}//"
+    export TEXINPUTS="${CONTEXT_DIR}//:${LATEX_DIR}//:"
+    export BIBINPUTS="${CONTEXT_DIR}//:${LATEX_DIR}//:"
+    export BSTINPUTS="${CONTEXT_DIR}//:${LATEX_DIR}//:"
+    export OSFONTDIR="${CONTEXT_DIR}//"
     export FONTCONFIG_CACHE="/tmp/fontconfig"
 
     refresh_custom_fonts

@@ -1,10 +1,9 @@
 # Keep Docker build context minimal and never bake local/personal files into images
 .git
 .github
-artifacts
-assets
+context
+dist
 latex
-output
 README.md
 LICENSE
 build.ps1

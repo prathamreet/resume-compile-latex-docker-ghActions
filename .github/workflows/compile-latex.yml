@@ -57,6 +57,7 @@ jobs:
       - name: Compile LaTeX
         env:
           WORKSPACE_DIR: ${{ github.workspace }}
+          BUILD_TMP_DIR: ${{ runner.temp }}/latex-build
         run: bash ./docker/entrypoint.sh
 
       - name: Upload PDFs
@@ -64,7 +65,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: compiled-pdfs
-          path: output/**/*.pdf
+          path: dist/**/*.pdf
           if-no-files-found: error
           retention-days: 30
 
@@ -75,11 +76,11 @@ jobs:
             echo "### Compiled PDFs"
             found=0
             while IFS= read -r -d '' pdf; do
-              rel="${pdf#output/}"
+              rel="${pdf#dist/}"
               size=$(du -h "$pdf" | cut -f1)
               echo "- \`$rel\` ($size)"
               found=1
-            done < <(find output -type f -name '*.pdf' -print0 | LC_ALL=C sort -z)
+            done < <(find dist -type f -name '*.pdf' -print0 | LC_ALL=C sort -z)
             if [ "$found" -eq 0 ]; then
               echo "- No PDFs generated."
             fi
@@ -94,6 +95,6 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: latex-build-logs
-          path: artifacts/**/*.log
+          path: ${{ runner.temp }}/latex-build/**/*.log
           if-no-files-found: ignore
           retention-days: 7

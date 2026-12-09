@@ -10,9 +10,8 @@ IMAGE_NAME="${DOCKER_LATEX_IMAGE:-docker-latex:latest}"
 
 DOCKER_DIR="$SCRIPT_DIR/docker"
 LATEX_DIR="$SCRIPT_DIR/latex"
-ASSETS_DIR="$SCRIPT_DIR/assets"
-ARTIFACTS_DIR="$SCRIPT_DIR/artifacts"
-OUTPUT_DIR="$SCRIPT_DIR/output"
+CONTEXT_DIR="$SCRIPT_DIR/context"
+DIST_DIR="$SCRIPT_DIR/dist"
 
 TARGET=""
 ENGINE="auto"
@@ -26,21 +25,21 @@ usage() {
 Usage: ./build.sh [options] [target.tex]
 
 Scan latex/ and compile root LaTeX documents inside an isolated, lightweight
-TinyTeX Docker container, writing intermediate files to artifacts/ and PDFs to output/.
+TinyTeX Docker container, writing compiled PDFs to dist/.
 
 Options:
   -t, --target <file>    Compile a single .tex file (relative to latex/ or filename)
   -e, --engine <engine>  TeX engine: auto (default), pdflatex, xelatex, lualatex
   -r, --rebuild          Force rebuild the Docker image (--no-cache)
-  -c, --clean            Clean artifacts/ and output/ before compiling
-      --clean-only       Clean artifacts/ and output/ and exit
+  -c, --clean            Clean dist/ before compiling
+      --clean-only       Clean dist/ and exit
       --no-build         Skip building/updating Docker image (requires existing image)
   -h, --help             Show this help message
 
 Examples:
   ./build.sh
-  ./build.sh ats-resume.tex
-  ./build.sh --engine xelatex my-resume.tex
+  ./build.sh main.tex
+  ./build.sh --engine xelatex main.tex
   ./build.sh --clean --rebuild
 EOF
 }
@@ -194,9 +193,8 @@ run_compiler_container() {
     docker run --rm \
         ${user_flags[@]+"${user_flags[@]}"} \
         -v "${host_root}/latex:/workspace/latex:ro" \
-        -v "${host_root}/assets:/workspace/assets:ro" \
-        -v "${host_root}/artifacts:/workspace/artifacts" \
-        -v "${host_root}/output:/workspace/output" \
+        -v "${host_root}/context:/workspace/context:ro" \
+        -v "${host_root}/dist:/workspace/dist" \
         "$IMAGE_NAME" \
         "${container_args[@]}"
 }
@@ -207,12 +205,11 @@ main() {
 
     parse_args "$@"
 
-    mkdir -p "$LATEX_DIR" "$ASSETS_DIR" "$ARTIFACTS_DIR" "$OUTPUT_DIR"
+    mkdir -p "$LATEX_DIR" "$CONTEXT_DIR" "$DIST_DIR"
 
     if [ "$CLEAN" -eq 1 ]; then
-        echo "[clean] Cleaning artifacts/ and output/ (preserving .gitkeep)..."
-        clean_directory_keep_gitkeep "$ARTIFACTS_DIR"
-        clean_directory_keep_gitkeep "$OUTPUT_DIR"
+        echo "[clean] Cleaning dist/ (preserving .gitkeep)..."
+        clean_directory_keep_gitkeep "$DIST_DIR"
         [ "$CLEAN_ONLY" -eq 1 ] && exit 0
     fi
 

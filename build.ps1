@@ -4,9 +4,9 @@
 
 .DESCRIPTION
     Builds (or reuses) a lightweight Debian Bookworm Slim + TinyTeX-1 Docker image
-    configured in docker/, mounts latex/ and assets/ read-only, compiles root .tex
-    files (containing \documentclass) with latexmk, stores intermediate build files
-    in artifacts/, and copies final compiled PDFs to output/.
+    configured in docker/, mounts latex/ and context/ read-only, compiles root .tex
+    files (containing \documentclass) with latexmk inside the container's /tmp, and
+    writes final compiled PDFs to dist/.
 
 .PARAMETER Target
     Optional specific .tex file to compile (relative to latex/ or filename).
@@ -19,10 +19,10 @@
     Force rebuilding the Docker image from scratch (--no-cache).
 
 .PARAMETER Clean
-    Clean artifacts/ and output/ (preserving .gitkeep) before compiling.
+    Clean dist/ (preserving .gitkeep) before compiling.
 
 .PARAMETER CleanOnly
-    Clean artifacts/ and output/ (preserving .gitkeep) and exit.
+    Clean dist/ (preserving .gitkeep) and exit.
 
 .PARAMETER NoBuild
     Skip building/updating the Docker image (requires the image to already exist).
@@ -35,8 +35,8 @@
     Compiles all root .tex documents found in latex\.
 
 .EXAMPLE
-    .\build.ps1 ats-resume.tex
-    Compiles only latex\ats-resume.tex into output\ats-resume.pdf.
+    .\build.ps1 main.tex
+    Compiles only latex\main.tex into dist\main.pdf.
 
 .EXAMPLE
     .\build.ps1 -Engine xelatex -Clean
@@ -70,9 +70,8 @@ $ImageName    = if ($env:DOCKER_LATEX_IMAGE) { $env:DOCKER_LATEX_IMAGE } else { 
 
 $DockerDir    = Join-Path $ScriptDir "docker"
 $LatexDir     = Join-Path $ScriptDir "latex"
-$AssetsDir    = Join-Path $ScriptDir "assets"
-$ArtifactsDir = Join-Path $ScriptDir "artifacts"
-$OutputDir    = Join-Path $ScriptDir "output"
+$ContextDir   = Join-Path $ScriptDir "context"
+$DistDir      = Join-Path $ScriptDir "dist"
 
 function Clear-DirectoryKeepGitkeep {
     param([string]$Path)
@@ -192,9 +191,8 @@ function Invoke-LatexContainer {
     $runArgs = @(
         "run", "--rm",
         "-v", "${LatexDir}:/workspace/latex:ro",
-        "-v", "${AssetsDir}:/workspace/assets:ro",
-        "-v", "${ArtifactsDir}:/workspace/artifacts",
-        "-v", "${OutputDir}:/workspace/output",
+        "-v", "${ContextDir}:/workspace/context:ro",
+        "-v", "${DistDir}:/workspace/dist",
         $ImageName,
         "--engine", $Engine
     )
@@ -212,16 +210,15 @@ function Invoke-LatexContainer {
     }
 }
 
-foreach ($dir in @($LatexDir, $AssetsDir, $ArtifactsDir, $OutputDir)) {
+foreach ($dir in @($LatexDir, $ContextDir, $DistDir)) {
     if (-not (Test-Path -LiteralPath $dir)) {
         New-Item -ItemType Directory -Path $dir -Force | Out-Null
     }
 }
 
 if ($Clean -or $CleanOnly) {
-    Write-Host "[clean] Cleaning artifacts\ and output\ (preserving .gitkeep)..."
-    Clear-DirectoryKeepGitkeep -Path $ArtifactsDir
-    Clear-DirectoryKeepGitkeep -Path $OutputDir
+    Write-Host "[clean] Cleaning dist\ (preserving .gitkeep)..."
+    Clear-DirectoryKeepGitkeep -Path $DistDir
     if ($CleanOnly) {
         exit 0
     }

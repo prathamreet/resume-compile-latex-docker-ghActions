@@ -41,7 +41,7 @@ RUN PKGS=$(tr -d '\r' < /tmp/packages.txt | sed 's/#.*//' | xargs) \
         '<fontconfig>' \
         '  <dir>/opt/tinytex/texmf-dist/fonts/opentype</dir>' \
         '  <dir>/opt/tinytex/texmf-dist/fonts/truetype</dir>' \
-        '  <dir>/workspace/assets</dir>' \
+        '  <dir>/workspace/context</dir>' \
         '</fontconfig>' > /etc/fonts/local.conf \
     && fc-cache -f \
     && rm -rf /tmp/packages.txt /opt/tinytex/texmf-var/web2c/*.log /opt/tinytex/tlpkg/backups/* \
