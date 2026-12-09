@@ -1,0 +1,153 @@
+% !TEX program = pdflatex
+% ==============================================================================
+% Generic ATS-Friendly Resume Starter (Open-Source Placeholder)
+% ==============================================================================
+% Copy this file inside latex/ to create your own private resume:
+%   cp latex/ats-resume.tex latex/my-resume.tex
+%
+% Any other files placed in latex/ are ignored by .gitignore so personal details
+% are never committed to a public repository.
+% ==============================================================================
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tabularx}
+
+% Enable Unicode glyph mapping in pdflatex for reliable ATS text extraction
+\ifdefined\pdfgentounicode
+    \input{glyphtounicode}
+    \pdfgentounicode=1
+\fi
+
+% Page geometry
+\pagestyle{empty}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1.0in}
+\addtolength{\topmargin}{-0.55in}
+\addtolength{\textheight}{1.1in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Section heading style
+\titleformat{\section}{
+    \vspace{-4pt}\scshape\raggedright\large\bfseries
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Reusable single-column ATS helpers
+\newcommand{\resumeItem}[1]{
+    \item\small{#1 \vspace{-2pt}}
+}
+
+\newcommand{\resumeSubheading}[4]{
+    \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+        \textbf{#1} & #2 \\
+        \textit{\small #3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+        \small #1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\begin{document}
+
+% ---------- HEADER ----------
+\begin{center}
+    {\Huge \scshape Alex Morgan} \\ \vspace{4pt}
+    \small
+    San Francisco, CA $|$
+    \href{mailto:alex.morgan@example.com}{\underline{alex.morgan@example.com}} $|$
+    \href{https://linkedin.com/in/alex-morgan-example}{\underline{linkedin.com/in/alex-morgan-example}} $|$
+    \href{https://github.com/alex-morgan-example}{\underline{github.com/alex-morgan-example}}
+\end{center}
+
+% ---------- SUMMARY ----------
+\section{Summary}
+\small
+Software Engineer with 4+ years of experience building scalable backend services, developer tooling, and cloud-native infrastructure. Focused on reliability, observability, and reproducible CI/CD automation.
+
+% ---------- EXPERIENCE ----------
+\section{Experience}
+\resumeSubHeadingListStart
+
+    \resumeSubheading
+        {Senior Software Engineer}{Jan 2024 -- Present}
+        {Example Cloud Systems}{San Francisco, CA}
+        \resumeItemListStart
+            \resumeItem{Architected a containerized build pipeline in Go and Docker, reducing average CI deployment time by 42\% across 18 microservices.}
+            \resumeItem{Designed idempotent REST and gRPC APIs handling 12,000+ requests/sec at p99 latency under 35ms using PostgreSQL and Redis.}
+            \resumeItem{Standardized automated integration testing and artifact verification across GitHub Actions workflows.}
+        \resumeItemListEnd
+
+    \resumeSubheading
+        {Software Engineer}{Jun 2021 -- Dec 2023}
+        {Northstar Tech Corp}{Seattle, WA}
+        \resumeItemListStart
+            \resumeItem{Migrated legacy monolith reporting jobs to containerized worker queues, cutting cloud compute spend by 28\%.}
+            \resumeItem{Built self-service CLI tooling adopted by 60+ engineers to provision local development environments in under 2 minutes.}
+            \resumeItem{Collaborated with product and SRE teams to instrument OpenTelemetry tracing and eliminate recurring timeout incidents.}
+        \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+% ---------- PROJECTS ----------
+\section{Projects}
+\resumeSubHeadingListStart
+
+    \resumeProjectHeading
+        {\textbf{docker-latex} $|$ \emph{Docker, TinyTeX, Bash, PowerShell, GitHub Actions}}{2026}
+        \resumeItemListStart
+            \resumeItem{Built a lightweight containerized LaTeX platform isolating TeX Live dependencies and compiling ATS-friendly PDFs automatically in CI.}
+        \resumeItemListEnd
+
+    \resumeProjectHeading
+        {\textbf{MetricsPulse} $|$ \emph{Python, FastAPI, PostgreSQL, Prometheus}}{2024}
+        \resumeItemListStart
+            \resumeItem{Developed an open-source service health collector with real-time SLA alerting and automated anomaly summaries.}
+        \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+% ---------- EDUCATION ----------
+\section{Education}
+\resumeSubHeadingListStart
+    \resumeSubheading
+        {State University of Technology}{Aug 2017 -- May 2021}
+        {B.S. in Computer Science}{GPA: 3.85 / 4.00}
+\resumeSubHeadingListEnd
+
+% ---------- TECHNICAL SKILLS ----------
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+        \textbf{Languages:} Python, Go, TypeScript, SQL, Bash, PowerShell \\
+        \textbf{Infrastructure:} Docker, Kubernetes, GitHub Actions, Terraform, Linux \\
+        \textbf{Databases \& Tools:} PostgreSQL, Redis, Git, OpenTelemetry, LaTeX
+    }}
+\end{itemize}
+
+\end{document}

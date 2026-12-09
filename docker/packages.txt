@@ -1,0 +1,45 @@
+# TeX Live packages installed via `tlmgr install` inside the Docker image.
+# Lines starting with `#` and inline `# comments` are ignored.
+# Kept lean for fast Docker builds & CI caching; uncomment extras as needed.
+
+# Core engines & build automation (most are already bundled in TinyTeX-1)
+latexmk
+xetex
+fontspec
+iftex
+pdftex
+
+# Standard ATS resume & document layout utilities
+preprint        # provides fullpage.sty
+titlesec
+enumitem
+fancyhdr
+tools           # provides tabularx, array, multicol, longtable, verbatim, calc
+xcolor
+hyperref
+geometry
+ragged2e
+parskip
+microtype
+babel-english
+hyphen-english
+etoolbox
+changepage
+xifthen
+ifmtarg
+
+# Clean icons & compact vector fonts
+fontawesome5
+marvosym
+lm              # provides lmodern.sty
+charter
+
+# Optional heavy fonts & packages (~37 MB+ combined — uncomment only if needed)
+# lato
+# roboto
+# moderncv
+# altacv
+# biblatex
+# biber
+# multirow
+# booktabs
