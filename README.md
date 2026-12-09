@@ -13,8 +13,9 @@
 
 ### Why `docker-latex`?
 
-LaTeX gives resumes crisp typography and accurate ATS parsing, without forcing you to install a 4-5 GB TeX Live suite on your laptop. Store your personal notes in `context/`, craft `.tex` files in `latex/`, and generate clean PDFs in `dist/` with a single command.
+LaTeX gives resumes crisp typography and accurate ATS parsing, without forcing you to install a 4-5 GB TeX Live suite on your laptop. It also supercharges AI-assisted resume building: drop your notes in `context/`, ask your AI assistant to generate `.tex` files in `latex/`, and compile directly into clean PDFs in `dist/`.
 
+- **AI-boosted drafting:** [`AGENTS.md`](AGENTS.md) guides AI coding agents to read your `context/` files (old resume, LinkedIn, job descriptions), write clean `.tex` sources, and hand off a one-command compile to PDF.
 - **Zero host bloat:** All TeX binaries and packages run inside an isolated Debian + TinyTeX-1 container.
 - **ATS-ready PDFs:** Defaults to `latexmk` + `pdflatex` with `glyphtounicode` and scalable vector fonts (with `xelatex` and `lualatex` support).
 - **Clean workspace:** Intermediate `.aux`, `.log`, and `.fls` files stay ephemeral in `/tmp`; only final PDFs land in `dist/`.
